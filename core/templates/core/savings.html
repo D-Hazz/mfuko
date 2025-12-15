@@ -1,0 +1,29 @@
+<!-- core/templates/core/savings.html -->
+{% extends "core/base.html" %}
+{% block title %}Épargne{% endblock %}
+{% block content %}
+  <h3>Épargne</h3>
+  <form method="post" class="mb-3">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary">Créer objectif</button>
+  </form>
+
+  <div class="row">
+    {% for g in goals %}
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5>{{ g.title }} <small class="text-muted">cible: {{ g.target_amount }}</small></h5>
+            <div class="progress mb-2">
+              <div class="progress-bar" role="progressbar" style="width: {{ g.progress_percent|floatformat:0 }}%;">{{ g.progress_percent|floatformat:0 }}%</div>
+            </div>
+            <p>Accumulé: {{ g.current_amount }} — Deadline: {{ g.deadline }}</p>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>Aucun objectif enregistré.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

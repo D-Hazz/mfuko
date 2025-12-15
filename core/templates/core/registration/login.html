@@ -1,0 +1,127 @@
+{% extends "core/base.html" %}
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ---- WRAPPER ---- */
+    .login-wrapper {
+        max-width: 420px;
+        margin: 60px auto;
+        padding: 25px;
+    }
+
+    /* ---- CARD ---- */
+    .login-card {
+        background: var(--card-bg, #ffffff);
+        padding: 30px 28px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        transition: 0.3s ease-in-out;
+    }
+
+    /* Adaptation au thème */
+    body.dark-mode .login-card {
+        background: #1f1f1f;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+
+    /* ---- TITRE ---- */
+    .login-title {
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: 700;
+    }
+
+    /* ---- CHAMPS ---- */
+    .login-card form input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+        transition: 0.2s;
+    }
+
+    body.dark-mode .login-card form input {
+        background: #2a2a2a;
+        border-color: #444;
+        color: #eee;
+    }
+
+    .login-card form input:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 4px rgba(13, 110, 253, 0.4);
+    }
+
+    /* ---- BOUTON ---- */
+    .login-btn {
+        width: 100%;
+        background: #0d6efd;
+        color: #fff;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: 0.2s;
+    }
+
+    .login-btn:hover {
+        background: #0b5ed7;
+    }
+
+    /* Dark mode button contrast */
+    body.dark-mode .login-btn {
+        background: #1a73e8;
+    }
+    body.dark-mode .login-btn:hover {
+        background: #166ad1;
+    }
+
+    /* ---- LIENS ---- */
+    .login-links {
+        text-align: center;
+        margin-top: 18px;
+    }
+    .login-links a {
+        text-decoration: none;
+        color: var(--link-color, #0d6efd);
+        font-size: 14px;
+    }
+
+    body.dark-mode .login-links a {
+        color: #72a7ff;
+    }
+
+</style>
+
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <h2 class="login-title">Connexion</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {# Rendu manuel propre des champs #}
+            {% for field in form %}
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <small class="text-danger">{{ field.errors.0 }}</small>
+                {% endif %}
+            {% endfor %}
+
+            <button type="submit" class="login-btn">Se connecter</button>
+        </form>
+
+        <div class="login-links">
+            <a href="{% url 'password_reset' %}">Mot de passe oublié ?</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

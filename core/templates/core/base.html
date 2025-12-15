@@ -1,0 +1,218 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mfuko — {% block title %}{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    {% block head %}{% endblock %}
+
+    <style>
+      /* ... styles CSS ... */
+      body { padding-bottom: 80px; background: #f8f9fa; }
+
+      /* Floating Action Button */
+      .fab {
+        position: fixed;
+        right: 20px;
+        bottom: 90px;
+        z-index: 1000;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        font-size: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+      }
+
+      /* Bottom Navigation */
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border-top: 1px solid #ddd;
+        z-index: 999;
+      }
+
+      .bottom-nav a {
+        flex: 1;
+        text-align: center;
+        padding: 6px 0;
+        color: #555;
+        font-size: 13px;
+        text-decoration: none;
+      }
+
+      .bottom-nav a i {
+        display: block;
+        font-size: 20px;
+      }
+
+      .bottom-nav a.active {
+        color: #0d6efd;
+        font-weight: 600;
+      }
+      /* --- DARK MODE --- */
+body.dark-mode {
+  background: #121212 !important;
+  color: #e0e0e0 !important;
+}
+
+.navbar.dark-mode,
+.bottom-nav.dark-mode,
+.card.dark-mode {
+  background: #1e1e1e !important;
+  color: #fff !important;
+  border-color: #333 !important;
+}
+
+.list-group-item.dark-mode {
+  background: #1e1e1e !important;
+  color: #fff !important;
+}
+
+.fab.dark-mode {
+  background: #0d6efd !important;
+  color: white !important;
+}
+
+.bottom-nav.dark-mode a {
+  color: #bbb !important;
+}
+
+.bottom-nav.dark-mode a.active {
+  color: #0d6efd !important;
+}
+
+    </style>
+  </head>
+
+  <body>
+
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold text-secondary" href="{% url 'core:home' %}">
+          <i class="bi bi-wallet2 me-1"></i> Mfuko
+        </a>
+
+        <div>
+          {% if user.is_authenticated %}
+            <a class="btn btn-outline-primary btn-sm me-2" href="{% url 'core:dashboard' %}">
+              <i class="bi bi-speedometer2"></i> 
+            </a>
+            <a class="btn btn-outline-secondary btn-sm me-2" href="{% url 'core:profile' %}">
+              <i class="bi bi-person"></i>
+            </a>
+            <a class="btn btn-danger btn-sm" href="{% url 'logout' %}">
+              <i class="bi bi-box-arrow-right"></i>
+            </a>
+            <button id="themeToggle" class="btn btn-outline-secondary btn-sm me-2">
+              <i id="themeIcon" class="bi bi-moon"></i>
+            </button>
+
+          {% else %}
+            <a class="btn btn-primary btn-sm" href="{% url 'login' %}">
+              <i class="bi bi-box-arrow-in-right"></i> Se connecter
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      {% block content %}{% endblock %}
+    </main>
+
+    <a href="{% url 'core:add_transaction' %}"
+       class="btn btn-primary fab"
+       title="Ajouter une transaction">
+      <i class="bi bi-plus-lg"></i>
+    </a>
+
+    <div class="bottom-nav d-flex justify-content-between text-center">
+      <a href="{% url 'core:dashboard' %}" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="bi bi-house-door"></i> Accueil
+      </a>
+
+      <a href="{% url 'core:transactions' %}" class="{% if '/transactions' in request.path %}active{% endif %}">
+        <i class="bi bi-card-list"></i> Transactions
+      </a>
+
+      <a href="{% url 'core:savings' %}" class="{% if '/savings' in request.path %}active{% endif %}">
+        <i class="bi bi-piggy-bank"></i> Épargne
+      </a>
+
+      <a href="{% url 'core:blog' %}" class="{% if '/blog' in request.path %}active{% endif %}">
+        <i class="bi bi-journal-text"></i> Éducation
+      </a>
+
+      <a href="{% url 'core:profile' %}" class="{% if '/profile' in request.path %}active{% endif %}">
+        <i class="bi bi-person-circle"></i> Profil
+      </a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'core/js/main.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    {% block scripts %}
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const body = document.body;
+    const navbar = document.querySelector("nav.navbar");
+    const bottomNav = document.querySelector(".bottom-nav");
+    const cards = document.querySelectorAll(".card, .list-group-item, .fab");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+
+    // Charger le thème sauvegardé
+    const savedTheme = localStorage.getItem("theme") || "light";
+
+    if (savedTheme === "dark") {
+        enableDarkMode();
+    }
+
+    function enableDarkMode() {
+        body.classList.add("dark-mode");
+        navbar.classList.add("dark-mode");
+        bottomNav.classList.add("dark-mode");
+        cards.forEach(c => c.classList.add("dark-mode"));
+
+        themeIcon.classList.replace("bi-moon", "bi-brightness-high");
+        localStorage.setItem("theme", "dark");
+    }
+
+    function disableDarkMode() {
+        body.classList.remove("dark-mode");
+        navbar.classList.remove("dark-mode");
+        bottomNav.classList.remove("dark-mode");
+        cards.forEach(c => c.classList.remove("dark-mode"));
+
+        themeIcon.classList.replace("bi-brightness-high", "bi-moon");
+        localStorage.setItem("theme", "light");
+    }
+
+    // Toggle bouton
+    themeToggle.addEventListener("click", () => {
+        if (body.classList.contains("dark-mode")) {
+            disableDarkMode();
+        } else {
+            enableDarkMode();
+        }
+    });
+});
+</script>
+
+    {% endblock %}
+
+  </body>
+</html>

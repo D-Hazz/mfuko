@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <h1 class="fw-bold">Bienvenue sur Mfuko <span class="text-primary">Blog</span></h1>
+    <p class="text-muted">Gérez vos finances, épargnez et apprenez chaque jour.</p>
+</div>
+<div class="text-end mb-3">
+    <a href="{% url 'core:create_blogpost' %}" class="btn btn-success btn-sm">
+        <i class="bi bi-plus-circle"></i> Nouvel article
+    </a>
+</div>
+
+{% if posts %}
+    <div class="row g-4">
+        {% for p in posts %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card shadow-sm border-0 h-100">
+                    {% if p.image %}
+                    <img src="{{ p.image.url }}" class="card-img-top" alt="{{ p.title }}" style="height:180px;object-fit:cover;">
+                    {% else %}
+                    <div class="bg-light d-flex justify-content-center align-items-center" 
+                         style="height:180px;">
+                        <i class="bi bi-journal-text fs-1 text-secondary"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <h5 class="card-title fw-semibold">{{ p.title }}</h5>
+                        <p class="text-muted small mb-2">
+                            Publié le {{ p.created_at|date:"d M Y" }}
+                        </p>
+                        <p class="card-text" style="min-height:60px;">
+                            {{ p.content|truncatewords:20 }}
+                        </p>
+
+                        <a href="{% url 'core:post_detail' p.slug %}" class="btn btn-primary btn-sm btn-block">
+                            Lire plus
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+{% else %}
+    <div class="text-center p-4 bg-light rounded shadow-sm">
+        <i class="bi bi-emoji-neutral fs-1 text-muted"></i>
+        <p class="mt-2 mb-0 text-muted">Aucun article pour le moment.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

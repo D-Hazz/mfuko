@@ -1,0 +1,81 @@
+{% extends "core/base.html" %}
+
+{% block title %}Créer un article{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 850px;">
+
+    <h2 class="fw-bold mb-4 text-center">
+        Nouvel Article <span class="text-primary">Blog</span>
+    </h2>
+
+    <!-- FORM -->
+    <form method="POST" enctype="multipart/form-data" class="card p-4 shadow-sm border-0 rounded-4">
+        {% csrf_token %}
+
+        <!-- IMAGE UPLOAD + PREVIEW -->
+        <div class="mb-4 text-center">
+            <img id="previewImage" 
+                 src="https://via.placeholder.com/300x180?text=Aperçu+Image"
+                 class="rounded shadow-sm mb-3"
+                 style="width: 100%; max-width: 350px; height: 200px; object-fit: cover;">
+            
+            <label class="form-label fw-semibold d-block">Image de couverture</label>
+            {{ form.image }}
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Titre</label>
+                {{ form.title }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Slug (URL)</label>
+                {{ form.slug }}
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Résumé</label>
+            {{ form.excerpt }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Contenu</label>
+            {{ form.content }}
+        </div>
+
+        <div class="form-check mb-4">
+            {{ form.published }}
+            <label class="form-check-label fw-semibold">Publier maintenant</label>
+        </div>
+
+        <button class="btn btn-primary w-100 py-2 fw-bold">
+            💾 Enregistrer l’article
+        </button>
+    </form>
+
+</div>
+
+<!-- SCRIPT PREVIEW IMAGE -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.querySelector("input[name='image']");
+    const preview = document.getElementById("previewImage");
+
+    input.addEventListener("change", function () {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+            };
+
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+});
+</script>
+
+{% endblock %}

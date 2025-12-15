@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+    <h1>Bienvenue sur Mfuko</h1>
+    {% for p in posts %}
+        <h3>{{ p.title }}</h3>
+    {% empty %}
+        <p>Aucun article pour le moment.</p>
+    {% endfor %}
+{% endblock %}
+

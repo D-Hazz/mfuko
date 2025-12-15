@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if post.image %}
+        <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}" style="height:auto;object-fit:cover;">
+    {% else %}
+        <div class="bg-light d-flex justify-content-center align-items-center" 
+                style="height:auto;">
+            <i class="bi bi-journal-text fs-1 text-secondary"></i>
+        </div>
+    {% endif %}
+    <h1 class="fw-bold">{{ post.title }}</h1>
+    <p class="text-muted">Publié le {{ post.created_at|date:"d M Y" }}</p>
+
+    <div class="mt-4">
+        {{ post.content|safe }}
+    </div>
+
+    <a href="{% url 'core:blog' %}" class="btn btn-secondary mt-4">
+        ← Retour au blog
+    </a>
+</div>
+{% endblock %}
